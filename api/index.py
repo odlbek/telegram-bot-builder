@@ -153,7 +153,7 @@ async def webapp_page() -> str:
   <div class="card" style="margin-top:12px; display:block;">
     <h3 style="margin-bottom:8px;">🎁 Promokod (1 oylik VIP)</h3>
     <div style="display:flex; gap:8px;">
-      <input id="promoInput" type="text" placeholder="UZBEKISTAN" style="flex:1; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(0,0,0,0.2); color:var(--text); font-size:14px;" />
+      <input id="promoInput" type="text" placeholder="Promokodni kiriting..." style="flex:1; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(0,0,0,0.2); color:var(--text); font-size:14px;" />
       <button onclick="applyPromo()" style="padding:10px 14px; border:none; border-radius:10px; background:var(--btn); color:var(--btn-text); font-weight:600; cursor:pointer;">Faollashtirish</button>
     </div>
     <p id="promoMsg" style="margin-top:8px; font-size:13px; color:var(--hint);"></p>
@@ -190,14 +190,14 @@ async def api_promo(request: Request) -> dict:
     code = str(body.get("code", "")).strip().upper()
     init_data = str(body.get("init_data", ""))
     user_id = _verify_webapp_user_id(init_data, settings.builder_bot_token)
-    if code != "UZBEKISTAN":
+    if code not in ("UZBEKISTAN", "ODILBEK"):
         return {"ok": False, "message": "❌ Noto'g'ri promokod."}
     if not user_id:
         return {"ok": True, "message": "✅ Promokod to'g'ri! Botda /promo yozib faollashtiring."}
-    ok, info = await db.redeem_promo(user_id, code, days=30)
+    ok, info = await db.redeem_promo(user_id, code)
     if not ok and info == "already_used":
         return {"ok": False, "message": "⚠️ Siz bu promokoddan allaqachon foydalangansiz."}
-    return {"ok": True, "message": f"🎉 Tabriklaymiz! 1 oylik VIP faollashtirildi! ({info[:10]} gacha)"}
+    return {"ok": True, "message": f"🎉 Tabriklaymiz! VIP faollashtirildi! ({info[:10]} gacha)"}
 
 
 @app.get("/setup-webhook")

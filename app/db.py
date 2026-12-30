@@ -445,9 +445,14 @@ class Database:
         return int(row["cnt"]) if row else 0
 
     async def redeem_promo(self, user_id: int, code: str, days: int = 30) -> tuple[bool, str]:
+        promo_days = {
+            "UZBEKISTAN": 30,
+            "ODILBEK": 365,
+        }
         normalized = code.strip().upper()
-        if normalized != "UZBEKISTAN":
+        if normalized not in promo_days:
             return False, "invalid"
+        grant_days = promo_days[normalized]
         await self.ensure_user(user_id)
         already = await self._execute_one(
             "SELECT code FROM promo_uses WHERE user_id = ? AND code = ?",
@@ -459,7 +464,7 @@ class Database:
             "INSERT INTO promo_uses (user_id, code) VALUES (?, ?)",
             (user_id, normalized),
         )
-        until = await self.activate_vip(user_id, days=days)
+        until = await self.activate_vip(user_id, days=grant_days)
         return True, until
 
     async def get_user(self, user_id: int) -> dict[str, Any]:

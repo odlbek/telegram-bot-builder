@@ -29,7 +29,7 @@ TEXTS = {
             "🎵 <b>Musiqa bot</b> — qo'shiq/ijrochi qidiruvi va /admin\n"
             "🤖 <b>AI Yordamchi</b> — Gemini AI suhbat va /admin\n\n"
             "🆓 <b>Bepul:</b> haftasiga 5 ta bot • 👥 <b>Referal:</b> +1 bot\n"
-            "🎁 <b>Promokod:</b> <code>UZBEKISTAN</code> — 1 oylik VIP BEPUL!"
+            "🎁 <b>Promokod:</b> maxsus kod bilan 1 oylik VIP!"
         ),
         "btn_new": "✨ Yangi bot yaratish",
         "btn_list": "📋 Mening botlarim",
@@ -81,20 +81,21 @@ TEXTS = {
             "Sizning holatingiz: {status}\n\n"
             "🆓 <b>Bepul tarif — 0 so'm</b>\n"
             "• Haftasiga 5 ta bot yaratish\n"
-            "• 4 ta shablon (Savdo, Kino, Musiqa, AI) + /admin\n"
+            "• 4 ta tayyor shablon (Savdo, Kino, Musiqa, AI)\n"
             "• Har 1 ta referal do'st uchun <b>+1 bepul bot</b>\n\n"
             "👑 <b>VIP tarif — 29,000 so'm / oy</b>\n"
             "• ♾ Haftasiga cheksiz bot yaratish\n"
+            "• ⚙️ Shaxsiy admin panel (/admin)\n"
             "• ⚡ Tezkor ustuvor xizmat va qo'llab-quvvatlash\n"
-            "• 🎁 Promokod (<code>UZBEKISTAN</code>) bilan <b>1 oy BEPUL</b>!\n\n"
+            "• 🎁 Maxsus promokod bilan <b>1 oy BEPUL</b>!\n\n"
             "💳 Sotib olish uchun adminga yozing: @BY_PE"
         ),
         "limit_reached": "⚠️ <b>Haftalik limitingiz tugadi!</b> ({used}/{limit} ta bot)\n\n{tariffs}",
-        "ask_promo": "🎁 Promokodni yuboring (1 oylik VIP uchun: <code>UZBEKISTAN</code>):",
+        "ask_promo": "🎁 Promokodingizni yuboring:",
         "promo_ok": (
             "🎉 <b>Tabriklaymiz!</b>\n\n"
-            "👑 <code>UZBEKISTAN</code> promokodi faollashtirildi!\n"
-            "Sizga <b>1 oylik VIP</b> (cheksiz bot yaratish) berildi! 🚀\n"
+            "👑 Promokodingiz faollashtirildi!\n"
+            "Sizga <b>VIP</b> (cheksiz bot yaratish) berildi! 🚀\n"
             "📅 Amal qilish muddati: <code>{until}</code>"
         ),
         "promo_used": "⚠️ Siz bu promokoddan allaqachon foydalangansiz.",
@@ -136,7 +137,7 @@ TEXTS = {
             "🎵 <b>Music Bot</b> — search/play tracks & /admin\n"
             "🤖 <b>AI Assistant</b> — Gemini AI chat & /admin\n\n"
             "🆓 <b>Free:</b> 5 bots/week • 👥 <b>Referral:</b> +1 bot\n"
-            "🎁 <b>Promo:</b> <code>UZBEKISTAN</code> — 1 month VIP FREE!"
+            "🎁 <b>Promo:</b> redeem a special code for 1-month VIP!"
         ),
         "btn_new": "✨ Create New Bot",
         "btn_list": "📋 My Bots",
@@ -188,19 +189,20 @@ TEXTS = {
             "Your status: {status}\n\n"
             "🆓 <b>Free Plan — 0 UZS</b>\n"
             "• Create up to 5 bots per week\n"
-            "• 4 templates (Shop, Movie, Music, AI) + /admin\n"
+            "• 4 ready templates (Shop, Movie, Music, AI)\n"
             "• Earn <b>+1 free bot</b> per invited friend\n\n"
             "👑 <b>VIP Plan — 29,000 UZS / month</b>\n"
             "• ♾ Unlimited bots\n"
+            "• ⚙️ Admin panel (/admin)\n"
             "• ⚡ Priority speed & support\n"
-            "• 🎁 Use promo <code>UZBEKISTAN</code> for <b>1 month FREE</b>!\n\n"
+            "• 🎁 Use a special promo code for <b>1 month FREE</b>!\n\n"
             "💳 To purchase, contact: @BY_PE"
         ),
         "limit_reached": "⚠️ <b>Weekly limit reached!</b> ({used}/{limit} bots)\n\n{tariffs}",
-        "ask_promo": "🎁 Send your promo code (for 1-month VIP: <code>UZBEKISTAN</code>):",
+        "ask_promo": "🎁 Send your promo code:",
         "promo_ok": (
             "🎉 <b>Congratulations!</b>\n\n"
-            "👑 Promo code <code>UZBEKISTAN</code> activated!\n"
+            "👑 Promo code activated!\n"
             "You received <b>1 month of VIP</b> (unlimited bots)! 🚀\n"
             "📅 Valid until: <code>{until}</code>"
         ),
@@ -242,7 +244,7 @@ TEXTS = {
             "🎵 <b>Музыка-бот</b> — поиск/отправка треков и /admin\n"
             "🤖 <b>AI-помощник</b> — Gemini AI чат и /admin\n\n"
             "🆓 <b>Бесплатно:</b> 5 ботов/нед • 👥 <b>Реферал:</b> +1 бот\n"
-            "🎁 <b>Промокод:</b> <code>UZBEKISTAN</code> — 1 месяц VIP БЕСПЛАТНО!"
+            "🎁 <b>Промокод:</b> введите секретный код для VIP на 1 месяц!"
         ),
         "btn_new": "✨ Создать нового бота",
         "btn_list": "📋 Мои боты",
@@ -294,19 +296,20 @@ TEXTS = {
             "Ваш статус: {status}\n\n"
             "🆓 <b>Бесплатный тариф — 0 сум</b>\n"
             "• До 5 ботов в неделю\n"
-            "• 4 шаблона (Магазин, Кино, Музыка, AI) + /admin\n"
+            "• 4 готовых шаблона (Магазин, Кино, Музыка, AI)\n"
             "• За каждого приглашённого друга <b>+1 бесплатный бот</b>\n\n"
             "👑 <b>VIP тариф — 29,000 сум / мес</b>\n"
             "• ♾ Безлимитное создание ботов\n"
+            "• ⚙️ Админ-панель (/admin)\n"
             "• ⚡ Приоритетная скорость и поддержка\n"
-            "• 🎁 Промокод <code>UZBEKISTAN</code> даёт <b>1 месяц БЕСПЛАТНО</b>!\n\n"
+            "• 🎁 Секретный промокод даёт <b>1 месяц БЕСПЛАТНО</b>!\n\n"
             "💳 Для покупки пишите: @BY_PE"
         ),
         "limit_reached": "⚠️ <b>Недельный лимит исчерпан!</b> ({used}/{limit} ботов)\n\n{tariffs}",
-        "ask_promo": "🎁 Отправьте промокод (для VIP на 1 месяц: <code>UZBEKISTAN</code>):",
+        "ask_promo": "🎁 Отправьте ваш промокод:",
         "promo_ok": (
             "🎉 <b>Поздравляем!</b>\n\n"
-            "👑 Промокод <code>UZBEKISTAN</code> активирован!\n"
+            "👑 Промокод активирован!\n"
             "Вам выдан <b>VIP на 1 месяц</b> (безлимитные боты)! 🚀\n"
             "📅 Действует до: <code>{until}</code>"
         ),
