@@ -66,6 +66,30 @@ SCHEMA_STATEMENTS = [
         FOREIGN KEY (bot_id) REFERENCES bots(id) ON DELETE CASCADE
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS user_prefs (
+        user_id INTEGER PRIMARY KEY,
+        lang TEXT NOT NULL DEFAULT 'uz'
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS users (
+        user_id INTEGER PRIMARY KEY,
+        tariff TEXT NOT NULL DEFAULT 'free',
+        vip_until TEXT,
+        bonus_bots INTEGER NOT NULL DEFAULT 0,
+        referred_by INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS promo_uses (
+        user_id INTEGER NOT NULL,
+        code TEXT NOT NULL,
+        used_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (user_id, code)
+    )
+    """,
 ]
 
 
@@ -367,3 +391,145 @@ class Database:
             "SELECT * FROM tracks WHERE bot_id = ? AND id = ?",
             (bot_id, track_id),
         )
+
+    # ---------- USER PREFS (LANGUAGE) ----------
+    async def get_user_lang(self, user_id: int) -> str:
+        row = await self._execute_one(
+            "SELECT lang FROM user_prefs WHERE user_id = ?", (user_id,)
+        )
+        if row and row.get("lang") in ("uz", "en", "ru"):
+            return row["lang"]
+        return "uz"
+
+    async def set_user_lang(self, user_id: int, lang: str) -> None:
+        if lang not in ("uz", "en", "ru"):
+            lang = "uz"
+        await self._execute_write(
+            """
+            INSERT INTO user_prefs (user_id, lang) VALUES (?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET lang = excluded.lang
+            """,
+            (user_id, lang),
+        )
+
+    # ---------- USERS, LIMITS, VIP & REFERRALS ----------
+    async def ensure_user(self, user_id: int, referred_by: Optional[int] = None) -> tuple[bool, Optional[int]]:
+        existing = await self._execute_one(
+            "SELECT user_id FROM users WHERE user_id = ?", (user_id,)
+        )
+        if existing:
+            return False, None
+        ref = referred_by if (referred_by and referred_by != user_id) else None
+        await self._execute_write(
+            "INSERT INTO users (user_id, tariff, bonus_bots, referred_by) VALUES (?, 'free', 0, ?)",
+            (user_id, ref),
+        )
+        rewarded_ref: Optional[int] = None
+        if ref:
+            await self._execute_write(
+                "INSERT OR IGNORE INTO users (user_id, tariff, bonus_bots) VALUES (?, 'free', 0)",
+                (ref,),
+            )
+            await self._execute_write(
+                "UPDATE users SET bonus_bots = bonus_bots + 1 WHERE user_id = ?",
+                (ref,),
+            )
+            rewarded_ref = ref
+        return True, rewarded_ref
+
+    async def count_referrals(self, user_id: int) -> int:
+        row = await self._execute_one(
+            "SELECT COUNT(*) AS cnt FROM users WHERE referred_by = ?",
+            (user_id,),
+        )
+        return int(row["cnt"]) if row else 0
+
+    async def redeem_promo(self, user_id: int, code: str, days: int = 30) -> tuple[bool, str]:
+        normalized = code.strip().upper()
+        if normalized != "UZBEKISTAN":
+            return False, "invalid"
+        await self.ensure_user(user_id)
+        already = await self._execute_one(
+            "SELECT code FROM promo_uses WHERE user_id = ? AND code = ?",
+            (user_id, normalized),
+        )
+        if already:
+            return False, "already_used"
+        await self._execute_write(
+            "INSERT INTO promo_uses (user_id, code) VALUES (?, ?)",
+            (user_id, normalized),
+        )
+        until = await self.activate_vip(user_id, days=days)
+        return True, until
+
+    async def get_user(self, user_id: int) -> dict[str, Any]:
+        await self.ensure_user(user_id)
+        row = await self._execute_one("SELECT * FROM users WHERE user_id = ?", (user_id,))
+        return row or {"user_id": user_id, "tariff": "free", "vip_until": None, "bonus_bots": 0}
+
+    async def is_vip(self, user_id: int) -> bool:
+        from datetime import datetime, timezone
+        user = await self.get_user(user_id)
+        if user.get("tariff") != "vip":
+            return False
+        vip_until = user.get("vip_until")
+        if not vip_until:
+            return True
+        try:
+            dt = datetime.fromisoformat(vip_until)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt > datetime.now(timezone.utc)
+        except Exception:
+            return False
+
+    async def activate_vip(self, user_id: int, days: int = 30) -> str:
+        from datetime import datetime, timedelta, timezone
+        await self.ensure_user(user_id)
+        until = (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+        await self._execute_write(
+            "UPDATE users SET tariff = 'vip', vip_until = ? WHERE user_id = ?",
+            (until, user_id),
+        )
+        return until
+
+    async def set_user_tariff(self, user_id: int, tariff: str) -> None:
+        if tariff == "vip":
+            await self.activate_vip(user_id, days=30)
+        else:
+            await self.ensure_user(user_id)
+            await self._execute_write(
+                "UPDATE users SET tariff = 'free', vip_until = NULL WHERE user_id = ?",
+                (user_id,),
+            )
+
+    async def count_weekly_bots(self, user_id: int) -> int:
+        row = await self._execute_one(
+            "SELECT COUNT(*) AS cnt FROM bots WHERE owner_id = ? AND created_at >= datetime('now', '-7 days')",
+            (user_id,),
+        )
+        return int(row["cnt"]) if row else 0
+
+    async def can_create_bot(self, user_id: int) -> tuple[bool, int, int, bool]:
+        vip = await self.is_vip(user_id)
+        used = await self.count_weekly_bots(user_id)
+        if vip:
+            return True, used, 999, True
+        user = await self.get_user(user_id)
+        limit = 5 + int(user.get("bonus_bots") or 0)
+        return used < limit, used, limit, False
+
+    async def list_users(self, limit: int = 25) -> list[dict[str, Any]]:
+        return await self._execute_all(
+            "SELECT * FROM users ORDER BY created_at DESC LIMIT ?", (limit,)
+        )
+
+    async def get_stats(self) -> dict[str, int]:
+        u = await self._execute_one("SELECT COUNT(*) AS cnt FROM users")
+        v = await self._execute_one("SELECT COUNT(*) AS cnt FROM users WHERE tariff = 'vip'")
+        b = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots")
+        return {
+            "users": int(u["cnt"]) if u else 0,
+            "vip": int(v["cnt"]) if v else 0,
+            "bots": int(b["cnt"]) if b else 0,
+        }

@@ -39,8 +39,10 @@ def build_movie_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
     async def cmd_start(message: Message, state: FSMContext) -> None:
         await state.clear()
         text = (
-            f"🎬 <b>{title}</b> kino botiga xush kelibsiz!\n\n"
-            "Kino ko'rish uchun uning <b>kodini</b> yuboring (masalan: <code>101</code>)."
+            f"✨ <b>Assalomu alaykum!</b>\n"
+            f"🎬 <b>{title}</b> kino olamiga xush kelibsiz!\n\n"
+            f"🔎 Kino ko'rish uchun uning <b>kodini</b> yuboring (masalan: <code>101</code>)\n"
+            f"⚡ Tezkor va sifatli kinolar faqat siz uchun!"
         )
         kb = admin_kb() if message.from_user.id == owner_id else None
         await message.answer(text, reply_markup=kb)

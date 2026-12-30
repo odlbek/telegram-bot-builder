@@ -36,8 +36,10 @@ def build_music_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
     async def cmd_start(message: Message, state: FSMContext) -> None:
         await state.clear()
         text = (
-            f"🎵 <b>{title}</b> musiqa botiga xush kelibsiz!\n\n"
-            "Qo'shiq nomi yoki ijrochini yozib yuboring."
+            f"✨ <b>Assalomu alaykum!</b>\n"
+            f"🎵 <b>{title}</b> musiqa olamiga xush kelibsiz!\n\n"
+            f"🔎 Sevimli <b>qo'shiq nomi</b> yoki <b>ijrochi</b>ni yozib yuboring\n"
+            f"🎧 Eng sara MP3 treklar bir zumda!"
         )
         kb = admin_kb() if message.from_user.id == owner_id else None
         await message.answer(text, reply_markup=kb)

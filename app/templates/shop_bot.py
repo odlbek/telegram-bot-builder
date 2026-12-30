@@ -47,7 +47,11 @@ def build_shop_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
         await state.clear()
         is_owner = message.from_user.id == owner_id
         await message.answer(
-            f"👋 <b>{title}</b> do'koniga xush kelibsiz!\n\nKerakli bo'limni tanlang:",
+            f"✨ <b>Assalomu alaykum!</b>\n"
+            f"🛍 <b>{title}</b> rasmiy do'koniga xush kelibsiz!\n\n"
+            f"📦 Mahsulotlarni ko'rish uchun <b>Katalog</b>ni bosing\n"
+            f"🛒 Buyurtma berish uchun <b>Savatcha</b>ga o'ting\n\n"
+            f"👇 Kerakli bo'limni tanlang:",
             reply_markup=main_kb(is_owner),
         )
 
