@@ -6,7 +6,7 @@ from typing import Optional
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.types import Update
+from aiogram.types import BotCommand, Update
 
 from app.config import Settings
 from app.db import Database
@@ -44,6 +44,46 @@ class BotManager:
             return build_ai_dispatcher(record, self.settings)
         raise ValueError(f"Noma'lum bot turi: {bot_type}")
 
+    async def _configure_bot_profile(self, bot: Bot, record: dict) -> None:
+        bot_type = record["bot_type"]
+        profiles = {
+            "shop": (
+                "🛍 Katalog, savatcha va buyurtmalarni bir zumda qabul qiling.\n\n"
+                "• Mahsulotlar va narxlar\n• Tezkor buyurtma\n• /admin panel\n\nBoshlash — /start",
+                "🛍 Savdo bot — katalog, savatcha va buyurtmalar.",
+            ),
+            "movie": (
+                "🎬 Kino kodini yuboring — kino darhol keladi.\n\n"
+                "• Kod yoki nom bo'yicha qidirish\n• Video va fayl (.mkv/.mp4) kinolar\n• Top va yangi kinolar\n\nBoshlash — /start",
+                "🎬 Kino bot — kod yoki nom bo'yicha kinolar.",
+            ),
+            "music": (
+                "🎵 Qo'shiqlarni bir necha soniyada toping va tinglang.\n\n"
+                "• Qo'shiq nomi bilan qidirish\n• Zamonaviy Music Mini App\n• Guruhlarda ham ishlaydi\n\nBoshlash — /start",
+                "🎵 Musiqa bot — qidiruv va Music Mini App.",
+            ),
+            "ai": (
+                "🤖 Aquilli AI yordamchi — istalgan savolingizga darhol javob!\n\n"
+                "• Kod, tarjima, g'oya va maslahat\n• 24/7 tezkor javob\n\nBoshlash — /start",
+                "🤖 AI Yordamchi bot — savollarga darhol javob.",
+            ),
+        }
+        desc, short_desc = profiles.get(
+            bot_type,
+            ("✨ Zamonaviy Telegram bot.\n\nBoshlash — /start", "Zamonaviy Telegram bot."),
+        )
+        try:
+            await bot.set_my_description(desc)
+            await bot.set_my_short_description(short_desc)
+            await bot.set_my_commands(
+                [
+                    BotCommand(command="start", description="Boshlash / Main menu"),
+                    BotCommand(command="admin", description="Admin panel"),
+                ]
+            )
+        except Exception as exc:
+            logger.warning("Bot profile sozlanmadi (@%s): %s", record.get("bot_username"), exc)
+
     async def start_bot(self, record: dict) -> None:
         bot_id = record["id"]
         if bot_id in self.running:
@@ -54,6 +94,7 @@ class BotManager:
             default=DefaultBotProperties(parse_mode=ParseMode.HTML),
         )
         dp = self._build_dispatcher(record)
+        await self._configure_bot_profile(bot, record)
 
         if self.settings.run_mode == "polling":
             await bot.delete_webhook(drop_pending_updates=False)
