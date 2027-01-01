@@ -39,7 +39,7 @@ class BotManager:
         if bot_type == "movie":
             return build_movie_dispatcher(record, self.db)
         if bot_type == "music":
-            return build_music_dispatcher(record, self.db)
+            return build_music_dispatcher(record, self.db, self.settings.webhook_base_url)
         if bot_type == "ai":
             return build_ai_dispatcher(record, self.settings)
         raise ValueError(f"Noma'lum bot turi: {bot_type}")

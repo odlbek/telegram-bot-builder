@@ -7,6 +7,7 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
+    WebAppInfo,
 )
 
 from app.db import Database
@@ -16,19 +17,57 @@ class AddTrackState(StatesGroup):
     audio = State()
 
 
-def build_music_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
+def build_music_dispatcher(
+    bot_record: dict, db: Database, webhook_base_url: str = ""
+) -> Dispatcher:
     bot_id = bot_record["id"]
     owner_id = bot_record["owner_id"]
+    username = bot_record.get("bot_username") or ""
     title = bot_record["title"]
 
     dp = Dispatcher()
     router = Router()
+
+    def home_kb(is_owner: bool) -> InlineKeyboardMarkup:
+        rows = []
+        if webhook_base_url:
+            rows.append(
+                [
+                    InlineKeyboardButton(
+                        text="🎵 Music Mini App",
+                        web_app=WebAppInfo(url=f"{webhook_base_url}/music-app?bot_id={bot_id}"),
+                    )
+                ]
+            )
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text="🤖 O'z botingizni yarating",
+                    url="https://t.me/soluvine_bot",
+                )
+            ]
+        )
+        if username:
+            rows.append(
+                [
+                    InlineKeyboardButton(
+                        text="➕ Guruhga qo'shish",
+                        url=f"https://t.me/{username}?startgroup=true",
+                    )
+                ]
+            )
+        if is_owner:
+            rows.append(
+                [InlineKeyboardButton(text="🛠 Admin panel", callback_data="music:admin")]
+            )
+        return InlineKeyboardMarkup(inline_keyboard=rows)
 
     def admin_kb() -> InlineKeyboardMarkup:
         return InlineKeyboardMarkup(
             inline_keyboard=[
                 [InlineKeyboardButton(text="➕ Qo'shiq qo'shish", callback_data="music:add")],
                 [InlineKeyboardButton(text="🎧 So'nggi qo'shiqlar", callback_data="music:list")],
+                [InlineKeyboardButton(text="⬅️ Orqaga", callback_data="music:home")],
             ]
         )
 
@@ -36,20 +75,43 @@ def build_music_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
     async def cmd_start(message: Message, state: FSMContext) -> None:
         await state.clear()
         text = (
-            f"✨ <b>Assalomu alaykum!</b>\n"
-            f"🎵 <b>{title}</b> musiqa olamiga xush kelibsiz!\n\n"
-            f"🔎 Sevimli <b>qo'shiq nomi</b> yoki <b>ijrochi</b>ni yozib yuboring\n"
-            f"🎧 Eng sara MP3 treklar bir zumda!"
+            f"🔥 <b>@{username or title}</b> ga Xush kelibsiz!\n\n"
+            "<blockquote>"
+            "🎤 <b>Music &amp; Karaoke</b> — sevimli qo'shiqlaringiz bir joyda\n\n"
+            "🔎 <b>Tezkor qidiruv</b> — qo'shiq nomi yoki ijrochini yozing\n\n"
+            "🎧 <b>Mini App</b> — zamonaviy pleyer va trendlar"
+            "</blockquote>"
         )
-        kb = admin_kb() if message.from_user.id == owner_id else None
-        await message.answer(text, reply_markup=kb)
+        await message.answer(text, reply_markup=home_kb(message.from_user.id == owner_id))
+
+    @router.callback_query(F.data == "music:home")
+    async def cb_home(call: CallbackQuery, state: FSMContext) -> None:
+        await state.clear()
+        text = (
+            f"🔥 <b>@{username or title}</b> ga Xush kelibsiz!\n\n"
+            "<blockquote>"
+            "🎤 <b>Music &amp; Karaoke</b> — sevimli qo'shiqlaringiz bir joyda\n\n"
+            "🔎 <b>Tezkor qidiruv</b> — qo'shiq nomi yoki ijrochini yozing\n\n"
+            "🎧 <b>Mini App</b> — zamonaviy pleyer va trendlar"
+            "</blockquote>"
+        )
+        await call.message.edit_text(text, reply_markup=home_kb(call.from_user.id == owner_id))
+        await call.answer()
 
     @router.message(Command("admin"))
     async def cmd_admin(message: Message) -> None:
         if message.from_user.id != owner_id:
-            await message.answer("Bu bo'lim faqat bot egasi uchun.")
+            await message.answer("⛔ Bu bo'lim faqat bot egasi uchun.")
             return
-        await message.answer("⚙️ <b>Musiqa bot admin paneli</b>", reply_markup=admin_kb())
+        await message.answer("🛠 <b>Musiqa bot admin paneli</b>", reply_markup=admin_kb())
+
+    @router.callback_query(F.data == "music:admin")
+    async def cb_admin(call: CallbackQuery) -> None:
+        if call.from_user.id != owner_id:
+            await call.answer("Ruxsat yo'q", show_alert=True)
+            return
+        await call.message.edit_text("🛠 <b>Musiqa bot admin paneli</b>", reply_markup=admin_kb())
+        await call.answer()
 
     @router.callback_query(F.data == "music:add")
     async def add_track_start(call: CallbackQuery, state: FSMContext) -> None:
@@ -58,7 +120,7 @@ def build_music_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
             return
         await state.set_state(AddTrackState.audio)
         await call.message.answer(
-            "Audio (MP3) fayl yuboring yoki forward qiling.\n"
+            "🎵 Audio (MP3) fayl yuboring yoki forward qiling.\n"
             "Tugatish uchun /cancel yozing."
         )
         await call.answer()
@@ -83,7 +145,7 @@ def build_music_dispatcher(bot_record: dict, db: Database) -> Dispatcher:
     async def list_recent(call: CallbackQuery) -> None:
         tracks = await db.list_tracks(bot_id)
         if not tracks:
-            await call.message.answer("Hozircha qo'shiqlar yo'q.")
+            await call.message.answer("📭 Hozircha qo'shiqlar yo'q.")
             await call.answer()
             return
         kb = InlineKeyboardMarkup(

@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl
 from aiogram import Bot
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.types import BotCommand, MenuButtonWebApp, Update, WebAppInfo
+from aiogram.types import BotCommand, MenuButtonCommands, Update
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
@@ -183,6 +183,209 @@ async def api_promo(request: Request) -> dict:
     return {"ok": True, "message": f"🎉 Tabriklaymiz! VIP faollashtirildi! ({info[:10]} gacha)"}
 
 
+@app.get("/music-app", response_class=HTMLResponse)
+async def music_app_page(bot_id: int = 0) -> str:
+    return """<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top, #2e1065 0%, #0f0a1f 55%, #090612 100%); color: #fff; min-height: 100vh; padding: 16px 16px 120px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .greet { font-size: 18px; font-weight: 700; }
+    .badge { font-size: 11px; color: #c4b5fd; border: 1px solid rgba(196,181,253,0.35); padding: 3px 8px; border-radius: 999px; margin-left: 8px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .chip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); color: #e2e8f0; padding: 8px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+    .chip.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .hero { margin-top: 10px; border-radius: 20px; padding: 20px; background: linear-gradient(135deg, #4c1d95 0%, #1e1b4b 100%); border: 1px solid rgba(255,255,255,0.12); position: relative; overflow: hidden; }
+    .hero small { color: #fbbf24; font-weight: 700; letter-spacing: 0.6px; }
+    .hero h2 { font-size: 26px; margin: 8px 0 6px; line-height: 1.1; }
+    .hero p { font-size: 13px; color: #cbd5e1; max-width: 75%; }
+    .play-fab { position: absolute; right: 18px; bottom: 18px; width: 48px; height: 48px; border-radius: 50%; border: none; background: #fbbf24; color: #111827; font-size: 20px; cursor: pointer; font-weight: bold; }
+    .section-title { font-size: 18px; font-weight: 700; margin: 20px 0 10px; }
+    .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mood { border-radius: 18px; padding: 16px; min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .mood.energy { background: linear-gradient(135deg, #fb7185, #be123c); }
+    .mood.happy { background: linear-gradient(135deg, #fbbf24, #d97706); }
+    .mood h3 { font-size: 17px; }
+    .mood span { font-size: 12px; opacity: 0.85; }
+    .track-list { display: flex; flex-direction: column; gap: 10px; }
+    .track { background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .cover { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #22c55e, #0d9488); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .t-info { flex: 1; min-width: 0; }
+    .t-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-artist { font-size: 12px; color: #94a3b8; }
+    .player { position: fixed; left: 12px; right: 12px; bottom: 64px; background: rgba(30,27,75,0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; background: #090612; border-top: 1px solid rgba(255,255,255,0.08); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; text-align: center; font-size: 11px; color: #94a3b8; }
+    .nav .active { color: #fbbf24; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><span class="greet">Xayrli kech ✨</span><span class="badge">MUSIC</span></div>
+    <div>🎧</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <input id="searchInput" type="text" placeholder="Qo'shiq yoki ijrochi qidiring..." onkeydown="if(event.key==='Enter')searchSongs()" style="flex:1;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.08);color:#fff;font-size:14px;outline:none;" />
+    <button onclick="searchSongs()" style="padding:0 16px;border:none;border-radius:14px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;">🔎</button>
+  </div>
+  <div class="chips">
+    <div class="chip active" onclick="pickChip(this,'uzbek hits')">Hammasi</div>
+    <div class="chip" onclick="pickChip(this,'uzbek pop')">O'zbekcha</div>
+    <div class="chip" onclick="pickChip(this,'russian hits')">Ruscha</div>
+    <div class="chip" onclick="pickChip(this,'top global hits')">Xorijiy</div>
+    <div class="chip" onclick="pickChip(this,'phonk')">Chart</div>
+    <div class="chip" onclick="pickChip(this,'new music 2026')">Yangi</div>
+  </div>
+  <div class="hero">
+    <small>● TINGLA AI</small>
+    <h2>Mening<br/>to'lqinim</h2>
+    <p>Kayfiyatingizga mos, sizning didingizda tanlangan treklar</p>
+    <button class="play-fab" onclick="togglePlay()">▶</button>
+  </div>
+  <div class="section-title">Kayfiyat bo'yicha</div>
+  <div class="moods">
+    <div class="mood energy"><h3>Energiya</h3><span>103–136 BPM</span></div>
+    <div class="mood happy"><h3>Quvnoq</h3><span>108–129 BPM</span></div>
+  </div>
+  <div class="section-title">So'nggi qo'shiqlar</div>
+  <div id="tracks" class="track-list"><p style="color:#94a3b8;font-size:13px;">Yuklanmoqda...</p></div>
+
+  <div class="player">
+    <div class="cover" id="pCover">M</div>
+    <div class="t-info">
+      <div class="t-title" id="pTitle">Qo'shiq tanlang</div>
+      <div class="t-artist" id="pArtist">Botga qaytib yuklang</div>
+    </div>
+    <button onclick="togglePlay()" id="pBtn" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">▶</button>
+  </div>
+  <div class="nav">
+    <div class="active">🏠<br/>Asosiy</div>
+    <div onclick="Telegram.WebApp.close()">🔎<br/>Qidiruv</div>
+    <div>📊<br/>Trend</div>
+    <div>📚<br/>Kutubxona</div>
+  </div>
+  <audio id="audioPlayer" preload="none"></audio>
+  <script>
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+    const audio = document.getElementById('audioPlayer');
+    let playing = false;
+    function togglePlay() {
+      if (!audio.src) return;
+      if (playing) { audio.pause(); playing = false; }
+      else { audio.play().catch(()=>{}); playing = true; }
+      document.getElementById('pBtn').textContent = playing ? '⏸' : '▶';
+    }
+    audio.addEventListener('ended', () => {
+      playing = false;
+      document.getElementById('pBtn').textContent = '▶';
+    });
+    function renderTracks(tracks) {
+      const box = document.getElementById('tracks');
+      if (!tracks || !tracks.length) {
+        box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">Hech narsa topilmadi. Boshqa nom yozib ko\\'ring!</p>';
+        return;
+      }
+      box.innerHTML = tracks.map((t, i) => `
+        <div class="track" onclick="playIdx(${i})">
+          <div class="cover" style="${t.cover ? 'background:url('+t.cover+') center/cover;' : ''}">${t.cover ? '' : (t.title||'M')[0].toUpperCase()}</div>
+          <div class="t-info">
+            <div class="t-title">${t.title}</div>
+            <div class="t-artist">${t.artist}</div>
+          </div>
+          <div>▶</div>
+        </div>
+      `).join('');
+      window._currentTracks = tracks;
+    }
+    function playIdx(i) {
+      const t = (window._currentTracks || [])[i];
+      if (!t) return;
+      document.getElementById('pTitle').textContent = t.title;
+      document.getElementById('pArtist').textContent = t.artist;
+      const cov = document.getElementById('pCover');
+      if (t.cover) { cov.style.background = `url(${t.cover}) center/cover`; cov.textContent = ''; }
+      else { cov.style.background = 'linear-gradient(135deg,#22c55e,#0d9488)'; cov.textContent = (t.title||'M')[0].toUpperCase(); }
+      if (t.preview) {
+        audio.src = t.preview;
+        audio.play().catch(()=>{});
+        playing = true;
+        document.getElementById('pBtn').textContent = '⏸';
+      }
+    }
+    async function searchSongs(customQ) {
+      const q = customQ || document.getElementById('searchInput').value.trim() || 'uzbek hits';
+      const box = document.getElementById('tracks');
+      box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">Yuklanmoqda...</p>';
+      try {
+        const res = await fetch('/api/music-search?q=' + encodeURIComponent(q));
+        const data = await res.json();
+        renderTracks(data.tracks || []);
+      } catch (e) {
+        box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">Yuklashda xatolik.</p>';
+      }
+    }
+    function pickChip(el, q) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      searchSongs(q);
+    }
+    searchSongs('uzbek hits');
+  </script>
+</body>
+</html>"""
+
+
+@app.get("/api/music-search")
+async def api_music_search(q: str = "uzbek music") -> dict:
+    import httpx
+    query = (q or "uzbek music").strip()
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                "https://itunes.apple.com/search",
+                params={"term": query, "media": "music", "entity": "song", "limit": 20},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        tracks = [
+            {
+                "id": item.get("trackId"),
+                "title": item.get("trackName") or "Nomsiz",
+                "artist": item.get("artistName") or "Noma'lum",
+                "cover": (item.get("artworkUrl100") or "").replace("100x100", "300x300"),
+                "preview": item.get("previewUrl") or "",
+            }
+            for item in data.get("results", [])
+            if item.get("previewUrl")
+        ]
+        return {"tracks": tracks}
+    except Exception:
+        return {"tracks": []}
+
+
+@app.get("/api/tracks")
+async def api_tracks(bot_id: int = 0) -> dict:
+    _, db, _, _ = _get_runtime()
+    await _ensure_init(db)
+    if not bot_id:
+        return {"tracks": []}
+    tracks = await db.list_tracks(bot_id)
+    return {
+        "tracks": [
+            {"id": t["id"], "title": t["title"], "artist": t["artist"]}
+            for t in tracks
+        ]
+    }
+
+
 @app.get("/setup-webhook")
 async def setup_webhook() -> dict:
     """Asosiy Builder bot webhookini bir marta bosish bilan o'rnatadi."""
@@ -212,12 +415,7 @@ async def setup_webhook() -> dict:
                 BotCommand(command="help", description="Yordam / Help / Помощь"),
             ]
         )
-        await bot.set_chat_menu_button(
-            menu_button=MenuButtonWebApp(
-                text="🚀 Mini App",
-                web_app=WebAppInfo(url=f"{settings.webhook_base_url}/webapp"),
-            )
-        )
+        await bot.set_chat_menu_button(menu_button=MenuButtonCommands())
         me = await bot.get_me()
     finally:
         await bot.session.close()

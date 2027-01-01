@@ -377,26 +377,12 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
             [InlineKeyboardButton(text=t(lang, "btn_new"), callback_data="b:new")],
             [
                 InlineKeyboardButton(text=t(lang, "btn_list"), callback_data="b:list"),
-                InlineKeyboardButton(text=t(lang, "btn_ref"), callback_data="b:ref"),
+                InlineKeyboardButton(text=t(lang, "btn_help"), callback_data="b:help"),
             ],
-        ]
-        base_url = manager.settings.webhook_base_url
-        if base_url:
-            rows.append(
-                [
-                    InlineKeyboardButton(
-                        text=t(lang, "btn_miniapp"),
-                        web_app=WebAppInfo(url=f"{base_url}/webapp"),
-                    )
-                ]
-            )
-        rows.append(
             [
                 InlineKeyboardButton(text=t(lang, "btn_lang"), callback_data="b:lang"),
-                InlineKeyboardButton(text="⭐ Baholash", callback_data="b:rate"),
-                InlineKeyboardButton(text=t(lang, "btn_help"), callback_data="b:help"),
-            ]
-        )
+            ],
+        ]
         return InlineKeyboardMarkup(inline_keyboard=rows)
 
     def tariffs_kb(lang: str) -> InlineKeyboardMarkup:
@@ -732,6 +718,43 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
         await call.message.edit_text(t(lang, "choose_type"), reply_markup=types_kb(lang))
         await call.answer()
 
+    TYPE_DESCRIPTIONS = {
+        "shop": (
+            "<blockquote>"
+            "• Mahsulot katalogi, narx va rasmlar\n"
+            "• Savatcha va tezkor buyurtma qabul qilish\n"
+            "• Admin panel (/admin) — qo'shish va o'chirish"
+            "</blockquote>\n\n"
+            "<i>Mahsulotlarni o'zingiz qo'shasiz: /admin orqali.</i>"
+        ),
+        "movie": (
+            "<blockquote>"
+            "• Kino kodini yuborgan foydalanuvchiga kino darhol boradi\n"
+            "• Video va fayl (.mkv / .mp4) ko'rinishidagi kinolar\n"
+            "• Nom bo'yicha qidirish, top va yangi kinolar\n"
+            "• Admin panel (/admin) — qulay boshqaruv"
+            "</blockquote>\n\n"
+            "<i>Kinolarni o'zingiz qo'shasiz: botga video yoki fayl yuborsangiz kifoya.</i>"
+        ),
+        "music": (
+            "<blockquote>"
+            "• Qo'shiq nomi yoki ijrochi bo'yicha tezkor qidiruv\n"
+            "• Zamonaviy Music Mini App pleyeri\n"
+            "• Guruhga qo'shish va ulashish tugmalari\n"
+            "• Admin panel (/admin) — MP3 qo'shish"
+            "</blockquote>\n\n"
+            "<i>Qo'shiqlarni o'zingiz qo'shasiz: MP3 yuborsangiz kifoya.</i>"
+        ),
+        "ai": (
+            "<blockquote>"
+            "• Gemini sun'iy intellekt bilan tezkor suhbat\n"
+            "• Kod, tarjima, g'oya va savollarga javob\n"
+            "• O'z API kalitingizni ulash imkoniyati"
+            "</blockquote>\n\n"
+            "<i>Botingiz tayyor holda darhol ishga tushadi.</i>"
+        ),
+    }
+
     @router.callback_query(F.data.startswith("b:type:"))
     async def cb_choose_type(call: CallbackQuery, state: FSMContext) -> None:
         lang = await db.get_user_lang(call.from_user.id)
@@ -749,9 +772,36 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
             return
         bot_type = call.data.split(":")[2]
         await state.update_data(bot_type=bot_type)
-        await state.set_state(CreateBotState.token)
+        desc = TYPE_DESCRIPTIONS.get(bot_type, "")
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🔑 Token orqali ulash", callback_data=f"b:tokenmode:{bot_type}")],
+                [InlineKeyboardButton(text="⬅️ Boshqa tur", callback_data="b:new")],
+            ]
+        )
         await call.message.edit_text(
-            t(lang, "ask_token").format(label=type_label(lang, bot_type))
+            f"<b>{type_label(lang, bot_type)}</b>\n\n"
+            f"{desc}\n\n"
+            "👇 Tayyor tokeningizni ulash uchun tugmani bosing.",
+            reply_markup=kb,
+        )
+        await call.answer()
+
+    @router.callback_query(F.data.startswith("b:tokenmode:"))
+    async def cb_token_mode(call: CallbackQuery, state: FSMContext) -> None:
+        lang = await db.get_user_lang(call.from_user.id)
+        bot_type = call.data.split(":")[2]
+        await state.update_data(bot_type=bot_type)
+        await state.set_state(CreateBotState.token)
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🤖 @BotFather ni ochish", url="https://t.me/BotFather")],
+                [InlineKeyboardButton(text="⬅️ Boshqa tur", callback_data="b:new")],
+            ]
+        )
+        await call.message.edit_text(
+            t(lang, "ask_token").format(label=type_label(lang, bot_type)),
+            reply_markup=kb,
         )
         await call.answer()
 

@@ -356,6 +356,17 @@ class Database:
             (bot_id,),
         )
 
+    async def search_movies(self, bot_id: int, query: str) -> list[dict[str, Any]]:
+        like_q = f"%{query.strip()}%"
+        return await self._execute_all(
+            """
+            SELECT * FROM movies
+            WHERE bot_id = ? AND (code = ? OR title LIKE ? OR description LIKE ?)
+            ORDER BY id DESC LIMIT 15
+            """,
+            (bot_id, query.strip(), like_q, like_q),
+        )
+
     # ---------- MUSIC CRUD ----------
     async def add_track(
         self, bot_id: int, title: str, artist: str, audio_file_id: str
