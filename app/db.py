@@ -434,6 +434,9 @@ class Database:
                 "UPDATE users SET bonus_bots = bonus_bots + 1 WHERE user_id = ?",
                 (ref,),
             )
+            ref_count = await self.count_referrals(ref)
+            if ref_count == 5:
+                await self.activate_vip(ref, days=30)
             rewarded_ref = ref
         return True, rewarded_ref
 
@@ -516,13 +519,8 @@ class Database:
         return int(row["cnt"]) if row else 0
 
     async def can_create_bot(self, user_id: int) -> tuple[bool, int, int, bool]:
-        vip = await self.is_vip(user_id)
         used = await self.count_weekly_bots(user_id)
-        if vip:
-            return True, used, 999, True
-        user = await self.get_user(user_id)
-        limit = 5 + int(user.get("bonus_bots") or 0)
-        return used < limit, used, limit, False
+        return True, used, 999, True
 
     async def list_users(self, limit: int = 25) -> list[dict[str, Any]]:
         return await self._execute_all(
@@ -531,10 +529,24 @@ class Database:
 
     async def get_stats(self) -> dict[str, int]:
         u = await self._execute_one("SELECT COUNT(*) AS cnt FROM users")
+        u_today = await self._execute_one(
+            "SELECT COUNT(*) AS cnt FROM users WHERE date(created_at) = date('now')"
+        )
         v = await self._execute_one("SELECT COUNT(*) AS cnt FROM users WHERE tariff = 'vip'")
         b = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots")
+        b_shop = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots WHERE bot_type = 'shop'")
+        b_movie = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots WHERE bot_type = 'movie'")
+        b_music = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots WHERE bot_type = 'music'")
+        b_ai = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots WHERE bot_type = 'ai'")
+        b_fb = await self._execute_one("SELECT COUNT(*) AS cnt FROM bots WHERE bot_type = 'feedback'")
         return {
             "users": int(u["cnt"]) if u else 0,
+            "users_today": int(u_today["cnt"]) if u_today else 0,
             "vip": int(v["cnt"]) if v else 0,
             "bots": int(b["cnt"]) if b else 0,
+            "shop": int(b_shop["cnt"]) if b_shop else 0,
+            "movie": int(b_movie["cnt"]) if b_movie else 0,
+            "music": int(b_music["cnt"]) if b_music else 0,
+            "ai": int(b_ai["cnt"]) if b_ai else 0,
+            "feedback": int(b_fb["cnt"]) if b_fb else 0,
         }

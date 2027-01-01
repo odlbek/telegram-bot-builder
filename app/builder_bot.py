@@ -28,15 +28,14 @@ TEXTS = {
             "🎬 <b>Kino bot</b> — kod orqali tezkor kino qidiruv va /admin\n"
             "🎵 <b>Musiqa bot</b> — qo'shiq/ijrochi qidiruvi va /admin\n"
             "🤖 <b>AI Yordamchi</b> — Gemini AI suhbat va /admin\n\n"
-            "🆓 <b>Bepul:</b> haftasiga 5 ta bot • 👥 <b>Referal:</b> +1 bot\n"
-            "🎁 <b>Promokod:</b> maxsus kod bilan 1 oylik VIP!"
+            "💎 <i>100% bepul va cheksiz!</i>"
         ),
         "btn_new": "✨ Yangi bot yaratish",
         "btn_list": "📋 Mening botlarim",
         "btn_tariffs": "💎 Tariflar",
         "btn_promo": "🎁 Promokod",
         "btn_ref": "👥 Referal",
-        "btn_miniapp": "🌐 Mini App (Katalog & Promokod)",
+        "btn_miniapp": "🌐 Mini App (Katalog)",
         "btn_lang": "🌍 Til / Language",
         "btn_help": "❓ Yordam",
         "btn_back": "⬅️ Orqaga",
@@ -79,16 +78,15 @@ TEXTS = {
         "tariffs": (
             "💎 <b>Tariflar va Narxlar</b>\n\n"
             "Sizning holatingiz: {status}\n\n"
-            "🆓 <b>Bepul tarif — 0 so'm</b>\n"
+            "🆓 <b>Bepul — 0 so'm</b>\n"
             "• Haftasiga 5 ta bot yaratish\n"
             "• 4 ta tayyor shablon (Savdo, Kino, Musiqa, AI)\n"
             "• Har 1 ta referal do'st uchun <b>+1 bepul bot</b>\n\n"
-            "👑 <b>VIP tarif — 29,000 so'm / oy</b>\n"
+            "👑 <b>VIP (Sovg'a / Promokod orqali)</b>\n"
             "• ♾ Haftasiga cheksiz bot yaratish\n"
             "• ⚙️ Shaxsiy admin panel (/admin)\n"
-            "• ⚡ Tezkor ustuvor xizmat va qo'llab-quvvatlash\n"
-            "• 🎁 Maxsus promokod bilan <b>1 oy BEPUL</b>!\n\n"
-            "💳 Sotib olish uchun adminga yozing: @BY_PE"
+            "• ⚡ Tezkor ustuvor xizmat\n"
+            "• 🎁 5 ta do'st taklif qilsangiz yoki promokod kiritsangiz <b>BEPUL</b>!"
         ),
         "limit_reached": "⚠️ <b>Haftalik limitingiz tugadi!</b> ({used}/{limit} ta bot)\n\n{tariffs}",
         "ask_promo": "🎁 Promokodingizni yuboring:",
@@ -101,10 +99,10 @@ TEXTS = {
         "promo_used": "⚠️ Siz bu promokoddan allaqachon foydalangansiz.",
         "promo_bad": "❌ Bunday promokod topilmadi.",
         "ref_text": (
-            "👥 <b>Referal dasturi</b>\n\n"
-            "Agar tarif sotib ololmasangiz, do'stlaringizni taklif qiling — "
-            "har bir yangi do'stingiz uchun <b>+1 ta bepul bot yaratish</b> imkoniyatini olasiz!\n\n"
-            "👤 Taklif qilganlaringiz: <b>{refs} ta</b>\n"
+            "👥 <b>Referal va Sovg'a dasturi</b>\n\n"
+            "• Har 1 ta taklif qilgan do'stingiz uchun: <b>+1 ta bepul bot</b>!\n"
+            "• <b>5 ta do'st</b> taklif qilsangiz: <b>👑 1 oylik VIP sovg'a!</b> 🎁\n\n"
+            "👤 Taklif qilganlaringiz: <b>{refs} / 5 ta</b>\n"
             "🎁 Bonus botlaringiz: <b>{bonus} ta</b>\n\n"
             "🔗 Sizning havolangiz:\n<code>{link}</code>"
         ),
@@ -136,15 +134,14 @@ TEXTS = {
             "🎬 <b>Movie Bot</b> — instant movie search by code & /admin\n"
             "🎵 <b>Music Bot</b> — search/play tracks & /admin\n"
             "🤖 <b>AI Assistant</b> — Gemini AI chat & /admin\n\n"
-            "🆓 <b>Free:</b> 5 bots/week • 👥 <b>Referral:</b> +1 bot\n"
-            "🎁 <b>Promo:</b> redeem a special code for 1-month VIP!"
+            "💎 <i>100% free and unlimited!</i>"
         ),
         "btn_new": "✨ Create New Bot",
         "btn_list": "📋 My Bots",
         "btn_tariffs": "💎 Pricing",
         "btn_promo": "🎁 Promo Code",
         "btn_ref": "👥 Referral",
-        "btn_miniapp": "🌐 Mini App (Catalog & Promo)",
+        "btn_miniapp": "🌐 Mini App (Catalog)",
         "btn_lang": "🌍 Language",
         "btn_help": "❓ Help",
         "btn_back": "⬅️ Back",
@@ -187,16 +184,14 @@ TEXTS = {
         "tariffs": (
             "💎 <b>Plans & Pricing</b>\n\n"
             "Your status: {status}\n\n"
-            "🆓 <b>Free Plan — 0 UZS</b>\n"
+            "🆓 <b>Free Plan</b>\n"
             "• Create up to 5 bots per week\n"
             "• 4 ready templates (Shop, Movie, Music, AI)\n"
             "• Earn <b>+1 free bot</b> per invited friend\n\n"
-            "👑 <b>VIP Plan — 29,000 UZS / month</b>\n"
+            "👑 <b>VIP (Free via Referrals / Promo)</b>\n"
             "• ♾ Unlimited bots\n"
             "• ⚙️ Admin panel (/admin)\n"
-            "• ⚡ Priority speed & support\n"
-            "• 🎁 Use a special promo code for <b>1 month FREE</b>!\n\n"
-            "💳 To purchase, contact: @BY_PE"
+            "• ⚡ Priority speed & support"
         ),
         "limit_reached": "⚠️ <b>Weekly limit reached!</b> ({used}/{limit} bots)\n\n{tariffs}",
         "ask_promo": "🎁 Send your promo code:",
@@ -243,15 +238,14 @@ TEXTS = {
             "🎬 <b>Кино-бот</b> — быстрый поиск фильмов по коду и /admin\n"
             "🎵 <b>Музыка-бот</b> — поиск/отправка треков и /admin\n"
             "🤖 <b>AI-помощник</b> — Gemini AI чат и /admin\n\n"
-            "🆓 <b>Бесплатно:</b> 5 ботов/нед • 👥 <b>Реферал:</b> +1 бот\n"
-            "🎁 <b>Промокод:</b> введите секретный код для VIP на 1 месяц!"
+            "💎 <i>100% бесплатно и без ограничений!</i>"
         ),
         "btn_new": "✨ Создать нового бота",
         "btn_list": "📋 Мои боты",
         "btn_tariffs": "💎 Тарифы",
         "btn_promo": "🎁 Промокод",
         "btn_ref": "👥 Реферал",
-        "btn_miniapp": "🌐 Mini App (Каталог и Промокод)",
+        "btn_miniapp": "🌐 Mini App (Каталог)",
         "btn_lang": "🌍 Язык / Language",
         "btn_help": "❓ Помощь",
         "btn_back": "⬅️ Назад",
@@ -294,16 +288,14 @@ TEXTS = {
         "tariffs": (
             "💎 <b>Тарифы и цены</b>\n\n"
             "Ваш статус: {status}\n\n"
-            "🆓 <b>Бесплатный тариф — 0 сум</b>\n"
+            "🆓 <b>Бесплатно</b>\n"
             "• До 5 ботов в неделю\n"
             "• 4 готовых шаблона (Магазин, Кино, Музыка, AI)\n"
             "• За каждого приглашённого друга <b>+1 бесплатный бот</b>\n\n"
-            "👑 <b>VIP тариф — 29,000 сум / мес</b>\n"
+            "👑 <b>VIP (бесплатно через рефералов / промокод)</b>\n"
             "• ♾ Безлимитное создание ботов\n"
             "• ⚙️ Админ-панель (/admin)\n"
-            "• ⚡ Приоритетная скорость и поддержка\n"
-            "• 🎁 Секретный промокод даёт <b>1 месяц БЕСПЛАТНО</b>!\n\n"
-            "💳 Для покупки пишите: @BY_PE"
+            "• ⚡ Приоритетная скорость и поддержка"
         ),
         "limit_reached": "⚠️ <b>Недельный лимит исчерпан!</b> ({used}/{limit} ботов)\n\n{tariffs}",
         "ask_promo": "🎁 Отправьте ваш промокод:",
@@ -385,10 +377,6 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
             [InlineKeyboardButton(text=t(lang, "btn_new"), callback_data="b:new")],
             [
                 InlineKeyboardButton(text=t(lang, "btn_list"), callback_data="b:list"),
-                InlineKeyboardButton(text=t(lang, "btn_tariffs"), callback_data="b:tariffs"),
-            ],
-            [
-                InlineKeyboardButton(text=t(lang, "btn_promo"), callback_data="b:promo"),
                 InlineKeyboardButton(text=t(lang, "btn_ref"), callback_data="b:ref"),
             ],
         ]
@@ -405,6 +393,7 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
         rows.append(
             [
                 InlineKeyboardButton(text=t(lang, "btn_lang"), callback_data="b:lang"),
+                InlineKeyboardButton(text="⭐ Baholash", callback_data="b:rate"),
                 InlineKeyboardButton(text=t(lang, "btn_help"), callback_data="b:help"),
             ]
         )
@@ -465,11 +454,36 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
                 ref_id = int(args[1][4:])
             except ValueError:
                 ref_id = None
-        _, rewarded_ref = await db.ensure_user(message.from_user.id, referred_by=ref_id)
+        is_new_user, rewarded_ref = await db.ensure_user(message.from_user.id, referred_by=ref_id)
+        if is_new_user:
+            admin_ids_raw = os.getenv("ADMIN_IDS", "").strip()
+            for aid in {int(x.strip()) for x in admin_ids_raw.split(",") if x.strip().isdigit()}:
+                try:
+                    await bot.send_message(
+                        aid,
+                        f"🔔 <b>Yangi foydalanuvchi!</b>\n"
+                        f"👤 {message.from_user.full_name} (@{message.from_user.username or 'yoq'})\n"
+                        f"🆔 <code>{message.from_user.id}</code>",
+                    )
+                except Exception:
+                    pass
         if rewarded_ref:
             try:
                 ref_lang = await db.get_user_lang(rewarded_ref)
-                await bot.send_message(rewarded_ref, t(ref_lang, "ref_reward"))
+                ref_total = await db.count_referrals(rewarded_ref)
+                if ref_total == 5:
+                    await bot.send_message(
+                        rewarded_ref,
+                        "🎁🎉 <b>SUPER SOVG'A!</b>\n\n"
+                        "Siz <b>5 ta do'stingizni</b> taklif qildingiz!\n"
+                        "Sizga avtomatik ravishda <b>1 oylik VIP</b> (cheksiz bot yaratish + admin panel) sovg'a qilindi! 👑",
+                    )
+                else:
+                    await bot.send_message(
+                        rewarded_ref,
+                        t(ref_lang, "ref_reward")
+                        + f"\n📊 Takliflar: <b>{ref_total}/5</b> (5 tada 1 oylik VIP sovg'a! 🎁)",
+                    )
             except Exception:
                 pass
         lang = await db.get_user_lang(message.from_user.id)
@@ -552,10 +566,14 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
         stats = await db.get_stats()
         users = await db.list_users(20)
         lines = [
-            "👑 <b>Builder Admin Panel</b>\n",
-            f"👥 Jami foydalanuvchilar: <b>{stats['users']}</b>",
-            f"👑 VIP foydalanuvchilar: <b>{stats['vip']}</b>",
+            "👑 <b>Builder Admin Panel — Statistika</b>\n",
+            f"👥 Jami foydalanuvchilar: <b>{stats['users']}</b> (bugun: +{stats['users_today']})",
             f"🤖 Jami botlar: <b>{stats['bots']}</b>\n",
+            "<b>📊 Shablonlar bo'yicha:</b>",
+            f"• 🛍 Savdo bot: <b>{stats['shop']}</b>",
+            f"• 🎬 Kino bot: <b>{stats['movie']}</b>",
+            f"• 🎵 Musiqa bot: <b>{stats['music']}</b>",
+            f"• 🤖 AI bot: <b>{stats['ai']}</b>\n",
             "<b>So'nggi foydalanuvchilar:</b>",
         ]
         for u in users:
@@ -655,6 +673,40 @@ def build_builder_dispatcher(db: Database, manager: BotManager) -> Dispatcher:
         await db.set_user_lang(call.from_user.id, new_lang)
         await call.answer(t(new_lang, "lang_saved"), show_alert=False)
         await call.message.edit_text(t(new_lang, "welcome"), reply_markup=home_kb(new_lang))
+
+    @router.callback_query(F.data == "b:rate")
+    async def cb_rate(call: CallbackQuery) -> None:
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="⭐1", callback_data="b:rated:1"),
+                    InlineKeyboardButton(text="⭐2", callback_data="b:rated:2"),
+                    InlineKeyboardButton(text="⭐3", callback_data="b:rated:3"),
+                    InlineKeyboardButton(text="⭐4", callback_data="b:rated:4"),
+                    InlineKeyboardButton(text="⭐5", callback_data="b:rated:5"),
+                ],
+                [InlineKeyboardButton(text="⬅️", callback_data="b:home")],
+            ]
+        )
+        await call.message.edit_text("⭐ <b>Botimizni necha yulduzga baholaysiz?</b>", reply_markup=kb)
+        await call.answer()
+
+    @router.callback_query(F.data.startswith("b:rated:"))
+    async def cb_rated(call: CallbackQuery, bot: Bot) -> None:
+        stars = int(call.data.split(":")[2])
+        admin_ids_raw = os.getenv("ADMIN_IDS", "").strip()
+        for aid in {int(x.strip()) for x in admin_ids_raw.split(",") if x.strip().isdigit()}:
+            try:
+                await bot.send_message(
+                    aid,
+                    f"⭐ <b>Yangi baho: {'⭐' * stars} ({stars}/5)</b>\n"
+                    f"👤 {call.from_user.full_name} (<code>{call.from_user.id}</code>)",
+                )
+            except Exception:
+                pass
+        lang = await db.get_user_lang(call.from_user.id)
+        await call.answer(f"Rahmat! {'⭐' * stars}", show_alert=True)
+        await call.message.edit_text(t(lang, "welcome"), reply_markup=home_kb(lang))
 
     @router.callback_query(F.data == "b:help")
     async def cb_help(call: CallbackQuery) -> None:

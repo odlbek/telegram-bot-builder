@@ -39,6 +39,7 @@ app = FastAPI(title="Telegram Bot Builder (Vercel + Turso)")
 
 _initialized = False
 _runtime_cache = None
+_builder_bot_cache = None
 
 
 def _get_runtime():
@@ -54,6 +55,17 @@ def _get_runtime():
         builder_dp = build_builder_dispatcher(db, manager)
         _runtime_cache = (settings, db, manager, builder_dp)
     return _runtime_cache
+
+
+def _get_builder_bot(token: str) -> Bot:
+    """Bitta Bot sessionni qayta ishlatib, javoblarni ancha tezlashtiradi."""
+    global _builder_bot_cache
+    if _builder_bot_cache is None:
+        _builder_bot_cache = Bot(
+            token=token,
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+        )
+    return _builder_bot_cache
 
 
 async def _ensure_init(db: Database) -> None:
@@ -142,40 +154,11 @@ async def webapp_page() -> str:
       </div>
     </div>
   </div>
-  <div class="card" style="margin-top:12px; display:block;">
-    <h3 style="margin-bottom:8px;">💎 Tariflar va Limit</h3>
-    <p style="font-size:13px; color:var(--hint); line-height:1.5;">
-      🆓 <b>Bepul:</b> haftasiga 5 ta bot • har 1 ta referal = +1 bepul bot<br/>
-      👑 <b>VIP (29,000 so'm/oy):</b> cheksiz bot yaratish<br/>
-      📩 Xarid uchun: <b>@BY_PE</b>
-    </p>
-  </div>
-  <div class="card" style="margin-top:12px; display:block;">
-    <h3 style="margin-bottom:8px;">🎁 Promokod (1 oylik VIP)</h3>
-    <div style="display:flex; gap:8px;">
-      <input id="promoInput" type="text" placeholder="Promokodni kiriting..." style="flex:1; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(0,0,0,0.2); color:var(--text); font-size:14px;" />
-      <button onclick="applyPromo()" style="padding:10px 14px; border:none; border-radius:10px; background:var(--btn); color:var(--btn-text); font-weight:600; cursor:pointer;">Faollashtirish</button>
-    </div>
-    <p id="promoMsg" style="margin-top:8px; font-size:13px; color:var(--hint);"></p>
-  </div>
   <button class="btn" onclick="Telegram.WebApp.close()">Botga qaytish</button>
   <script>
     if (window.Telegram && Telegram.WebApp) {
       Telegram.WebApp.ready();
       Telegram.WebApp.expand();
-    }
-    async function applyPromo() {
-      const code = document.getElementById('promoInput').value.trim();
-      const msg = document.getElementById('promoMsg');
-      const initData = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) ? Telegram.WebApp.initData : '';
-      const res = await fetch('/api/promo', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({init_data: initData, code})
-      });
-      const data = await res.json();
-      msg.textContent = data.message;
-      msg.style.color = data.ok ? '#4ade80' : '#f87171';
     }
   </script>
 </body>
@@ -223,9 +206,7 @@ async def setup_webhook() -> dict:
                 BotCommand(command="start", description="Bosh menyu / Main menu"),
                 BotCommand(command="new", description="Yangi bot yaratish / New bot"),
                 BotCommand(command="mybots", description="Mening botlarim / My bots"),
-                BotCommand(command="tariffs", description="Tariflar va narxlar / Pricing"),
-                BotCommand(command="promo", description="Promokod kiritish / Promocode"),
-                BotCommand(command="ref", description="Referal havola (+1 bot)"),
+                BotCommand(command="ref", description="Referal havola / Referral"),
                 BotCommand(command="lang", description="Til / Language / Язык"),
                 BotCommand(command="admin", description="Admin panel"),
                 BotCommand(command="help", description="Yordam / Help / Помощь"),
@@ -256,18 +237,13 @@ async def webhook_builder(
     payload = await request.json()
     update = Update.model_validate(payload)
 
-    bot = Bot(
-        token=settings.builder_bot_token,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
-    )
-    try:
-        await builder_dp.feed_update(bot, update)
-    finally:
-        await bot.session.close()
+    bot = _get_builder_bot(settings.builder_bot_token)
+    await builder_dp.feed_update(bot, update)
     return {"ok": True}
 
 
 _user_dps: dict[int, object] = {}
+_user_bots: dict[int, Bot] = {}
 
 
 @app.post("/webhook/bot/{bot_id}")
@@ -287,16 +263,16 @@ async def webhook_user_bot(
 
     payload = await request.json()
     update = Update.model_validate(payload)
-    bot = Bot(
-        token=record["bot_token"],
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
-    )
+    bot = _user_bots.get(bot_id)
+    if bot is None or bot.token != record["bot_token"]:
+        bot = Bot(
+            token=record["bot_token"],
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+        )
+        _user_bots[bot_id] = bot
     dp = _user_dps.get(bot_id)
     if dp is None:
         dp = manager._build_dispatcher(record)
         _user_dps[bot_id] = dp
-    try:
-        await dp.feed_update(bot, update)
-    finally:
-        await bot.session.close()
+    await dp.feed_update(bot, update)
     return {"ok": True}
